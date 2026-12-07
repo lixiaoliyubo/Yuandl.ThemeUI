@@ -40,9 +40,12 @@
     <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
   </PropertyGroup>
 
-  <Target Name="CleanNuGetPackages" BeforeTargets="Build">
-    <RemoveDir Directories="$(PackageOutputPath)" />
-    <MakeDir Directories="$(PackageOutputPath)" />
+  <Target Name="CleanNuGetPackages" BeforeTargets="Pack">
+    <!-- 只删除旧版本的包，永不删除当前版本（避免嵌套 Pack 时序问题把刚产出的包清掉） -->
+    <ItemGroup>
+      <_StalePackages Include="$(PackageOutputPath)/*.*" Exclude="$(PackageOutputPath)/$(PackageId).$(Version).nupkg;$(PackageOutputPath)/$(PackageId).$(Version).snupkg" />
+    </ItemGroup>
+    <Delete Files="@(_StalePackages)" />
   </Target>
   
   <PropertyGroup>
