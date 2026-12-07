@@ -43,10 +43,20 @@ jobs:
         run: dotnet build src\Yuandl.ThemeUI.Sample\Yuandl.ThemeUI.Sample.csproj --configuration Release --no-restore
 
       - name: Publish the package to NuGet.org
-        run: nuget push **\*.nupkg -NonInteractive -SkipDuplicate -Source 'https://api.nuget.org/v3/index.json'
+        shell: pwsh
+        run: |
+          $pkgs = Get-ChildItem -Path "nupkg" -Filter "*.nupkg"
+          if (-not $pkgs) { Write-Host "##[error]nupkg 目录下没有找到 .nupkg 文件"; exit 1 }
+          $pkgs | ForEach-Object {
+            nuget push $_.FullName -NonInteractive -SkipDuplicate -Source 'https://api.nuget.org/v3/index.json'
+          }
 
       - name: Publish the symbols to NuGet.org
-        run: nuget push **\*.snupkg -NonInteractive -SkipDuplicate -Source 'https://api.nuget.org/v3/index.json'
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path "nupkg" -Filter "*.snupkg" | ForEach-Object {
+            nuget push $_.FullName -NonInteractive -SkipDuplicate -Source 'https://api.nuget.org/v3/index.json'
+          }
 
       - name: Upload NuGet packages as artifacts
         uses: actions/upload-artifact@v4
