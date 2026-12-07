@@ -7,8 +7,8 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <Version>2.0.7</Version>
-    <AssemblyVersion>2.0.7</AssemblyVersion>
+    <Version>2.0.8</Version>
+    <AssemblyVersion>2.0.8</AssemblyVersion>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -27,8 +27,8 @@
     <RepositoryUrl>https://github.com/lixiaoliyubo/Yuandl.ThemeUI</RepositoryUrl>
     <RepositoryBranch>master</RepositoryBranch>
     <RepositoryType>git</RepositoryType>
-    <Description>Yuandl.ThemeUI是一款面向WinUi3的现代化UI组件库，提供了丰富的ui组件，拥有最直观、丰富，简洁的主题设计️,让您在开发WPF中毫不费力.</Description>
-    <PackageTags>Yuandl.ThemeUI是一款面向WinUi3的现代化UI组件库，提供了丰富的ui组件，拥有最直观、丰富，简洁的主题设计️,让您在开发WPF中毫不费力</PackageTags>
+    <Description>Yuandl.ThemeUI 是现代化 WPF UI 组件库，提供丰富的控件与直观、简洁的主题设计，让您在开发 WPF 应用时毫不费力。支持 .NET Framework 4.6.2+ 与 .NET 6/8/9/10 (Windows)。</Description>
+    <PackageTags>yuandl;windows;wpf;netcore;navigation;controls;design;icons;system;accent;theme;winui;fluent;uicomponent</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
