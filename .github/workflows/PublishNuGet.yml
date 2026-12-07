@@ -73,18 +73,21 @@ jobs:
       - name: Push Packages to NuGet
         shell: pwsh
         run: |
-          Get-ChildItem -Path "nupkg" -Filter "*.nupkg" | ForEach-Object {
+          if (Test-Path "nupkg") {
+            Get-ChildItem -Path "nupkg" -Filter "*.nupkg" | ForEach-Object {
               dotnet nuget push $_.FullName `
                 --api-key ${{ secrets.NUGET_API_KEY }} `
                 --source https://api.nuget.org/v3/index.json `
                 --skip-duplicate
-          }
-          
-          Get-ChildItem -Path "nupkg" -Filter "*.snupkg" | ForEach-Object {
+            }
+            Get-ChildItem -Path "nupkg" -Filter "*.snupkg" | ForEach-Object {
               dotnet nuget push $_.FullName `
                 --api-key ${{ secrets.NUGET_API_KEY }} `
                 --source https://api.nuget.org/v3/index.json `
                 --skip-duplicate
+            }
+          } else {
+            Write-Host "##[warning]nupkg 目录不存在（NuGet 包由 Release and Publish NuGet workflow 发布），跳过推送"
           }
 
 
