@@ -12,14 +12,14 @@ on:
 jobs:
   deploy:
     runs-on: windows-latest
+    permissions:
+      id-token: write   # 允许 GitHub 签发 OIDC 令牌（Trusted Publishing 必需）
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: microsoft/setup-msbuild@v2
         with:
           msbuild-architecture: x64
-      - uses: nuget/setup-nuget@v2
-        with:
-          nuget-api-key: ${{ secrets.NUGET_API_KEY }}
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
         with:
@@ -42,20 +42,33 @@ jobs:
       - name: Build
         run: dotnet build src\Yuandl.ThemeUI.Sample\Yuandl.ThemeUI.Sample.csproj --configuration Release --no-restore
 
+      # Trusted Publishing：用 GitHub OIDC 令牌换取 1 小时有效的临时 API Key
+      # 临时 Key 只在推送前申请，避免构建耗时导致过期
+      # user 为 nuget.org 账号名（profile name）；如日后换账号，配 Repository variable NUGET_USER 即可覆盖
+      - name: NuGet login (OIDC -> temporary API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER || 'lixiaoliyubo' }}
+
       - name: Publish the package to NuGet.org
         shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
           $pkgs = Get-ChildItem -Path "nupkg" -Filter "*.nupkg"
           if (-not $pkgs) { Write-Host "##[error]nupkg 目录下没有找到 .nupkg 文件"; exit 1 }
           $pkgs | ForEach-Object {
-            nuget push $_.FullName -NonInteractive -SkipDuplicate -Source 'https://api.nuget.org/v3/index.json'
+            dotnet nuget push $_.FullName --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
           }
 
       - name: Publish the symbols to NuGet.org
         shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
           Get-ChildItem -Path "nupkg" -Filter "*.snupkg" | ForEach-Object {
-            nuget push $_.FullName -NonInteractive -SkipDuplicate -Source 'https://api.nuget.org/v3/index.json'
+            dotnet nuget push $_.FullName --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
           }
 
       - name: Upload NuGet packages as artifacts

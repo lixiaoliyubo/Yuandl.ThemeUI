@@ -69,26 +69,8 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      # NuGet 包发布部分
-      - name: Push Packages to NuGet
-        shell: pwsh
-        run: |
-          if (Test-Path "nupkg") {
-            Get-ChildItem -Path "nupkg" -Filter "*.nupkg" | ForEach-Object {
-              dotnet nuget push $_.FullName `
-                --api-key ${{ secrets.NUGET_API_KEY }} `
-                --source https://api.nuget.org/v3/index.json `
-                --skip-duplicate
-            }
-            Get-ChildItem -Path "nupkg" -Filter "*.snupkg" | ForEach-Object {
-              dotnet nuget push $_.FullName `
-                --api-key ${{ secrets.NUGET_API_KEY }} `
-                --source https://api.nuget.org/v3/index.json `
-                --skip-duplicate
-            }
-          } else {
-            Write-Host "##[warning]nupkg 目录不存在（NuGet 包由 Release and Publish NuGet workflow 发布），跳过推送"
-          }
+      # NuGet 包统一由 release.yml 通过 Trusted Publishing (OIDC) 发布。
+      # 本 job 是全新 checkout，不含 nupkg 产物，故此处不再重复推送，也不再引用长期密钥。
 
 
       # 示例程序发布部分
