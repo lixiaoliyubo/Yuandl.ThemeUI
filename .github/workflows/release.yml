@@ -15,6 +15,7 @@ jobs:
     permissions:
       id-token: write   # 允许 GitHub 签发 OIDC 令牌（Trusted Publishing 必需）
       contents: read
+      packages: write   # 同步推送到 GitHub Packages
     steps:
       - uses: actions/checkout@v4
       - uses: microsoft/setup-msbuild@v2
@@ -69,6 +70,20 @@ jobs:
         run: |
           Get-ChildItem -Path "nupkg" -Filter "*.snupkg" | ForEach-Object {
             dotnet nuget push $_.FullName --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
+          }
+
+      # 同步推送到 GitHub Packages，让仓库的 Packages 页也显示最新版本
+      - name: Publish to GitHub Packages
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          dotnet nuget add source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" `
+            --name github --username ${{ github.repository_owner }} `
+            --password $env:GITHUB_TOKEN --store-password-in-clear-text
+          if ($LASTEXITCODE -ne 0) { Write-Host "##[warning]github 源已存在，沿用现有配置继续推送" }
+          Get-ChildItem -Path "nupkg" -Filter "*.nupkg" | ForEach-Object {
+            dotnet nuget push $_.FullName --source github --skip-duplicate
           }
 
       - name: Upload NuGet packages as artifacts
